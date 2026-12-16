@@ -1,0 +1,20 @@
+{
+  "name": "frontendengineer-monorepo",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w frontendengineer-core && npm run build -w frontendengineer && npm run build -w @frontendengineer/plugin",
+    "test": "node scripts/check-architecture.mjs && vitest run",
+    "test:watch": "vitest",
+    "check:arch": "node scripts/check-architecture.mjs",
+    "ui:dev": "node scripts/dev-preview.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}

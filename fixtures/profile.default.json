@@ -1,0 +1,11 @@
+{
+  "alignTolerancePx": 2,
+  "equalGapVariance": 4,
+  "relaxedGapVariance": 16,
+  "overlapRatio": 0.15,
+  "autoApplyConfidence": 0.85,
+  "queueConfidence": 0.50,
+  "snapTolerancePx": 1,
+  "inferenceEnabled": false,
+  "viewports": [375, 390, 414, 640, 1024, 1280, 1440]
+}

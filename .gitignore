@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.frontendengineer/daemon.json
+.frontendengineer/pending/
+.frontendengineer/audits/
+coverage/
+release/
+.DS_Store
+*.log
