@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "shapes": {
+    "btn-main": {
+      "fingerprint": "sample-btn-main",
+      "level": "L0",
+      "codeBinding": {
+        "path": "src/components/ui/button",
+        "exportName": "Button"
+      }
+    }
+  },
+  "components": {
+    "Button": {
+      "exportName": "Button",
+      "path": "src/components/ui/button",
+      "props": ["variant", "label"]
+    },
+    "Badge": {
+      "exportName": "Badge",
+      "path": "src/components/ui/badge",
+      "props": ["tone"]
+    }
+  }
+}

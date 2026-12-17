@@ -186,6 +186,18 @@ const server = http.createServer(async (req, res) => {
         ),
         "/vendor/fe-radix.js": path.join(root, "packages/plugin/dist/ui/fe-radix.js"),
         "/vendor/fe-radix.css": path.join(root, "packages/plugin/dist/ui/fe-radix.css"),
+        "/vendor/fe-onlook-editor.js": path.join(
+          root,
+          "packages/editor/dist/app/fe-onlook-editor.js",
+        ),
+        "/vendor/fe-onlook-editor.css": path.join(
+          root,
+          "packages/editor/dist/app/fe-onlook-editor.css",
+        ),
+        "/vendor/fe-onlook-editor.js.map": path.join(
+          root,
+          "packages/editor/dist/app/fe-onlook-editor.js.map",
+        ),
       };
       let filePath = map[url.split("?")[0]];
       if (filePath && fs.existsSync(filePath)) {
@@ -193,7 +205,7 @@ const server = http.createServer(async (req, res) => {
         const type =
           ext === ".css"
             ? "text/css; charset=utf-8"
-            : ext === ".js"
+            : ext === ".js" || ext === ".map"
               ? "text/javascript; charset=utf-8"
               : "application/octet-stream";
         res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-store" });
@@ -235,6 +247,18 @@ function watchTree(dir) {
     }
   }
 }
+
+server.on("error", (err) => {
+  if (err && err.code === "EADDRINUSE") {
+    console.error(
+      `[preview] 端口 ${port} 已被占用（127.0.0.1:${port}）。\n` +
+        `  结束旧进程:  fuser -k ${port}/tcp\n` +
+        `  或换端口:    PREVIEW_PORT=5178 ./START.sh   /   npm run ui:dev -- 5178`,
+    );
+    process.exit(1);
+  }
+  throw err;
+});
 
 server.listen(port, "127.0.0.1", async () => {
   const url = `http://127.0.0.1:${port}/`;

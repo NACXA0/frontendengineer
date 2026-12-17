@@ -21,8 +21,21 @@ import { assertLoopback, tokensEqual, zipPathSafe } from "../packages/cli/src/se
 import { pushAudit, type DaemonState } from "../packages/cli/src/daemon.js";
 
 describe("UI + runtime", () => {
-  it("preview|edit tabs, left rail, read-only node source, no writable buffer", () => {
-    const preview = renderShell(createInitialModel());
+  it("default shell is Onlook Desktop editor host", () => {
+    const html = renderShell(createInitialModel());
+    expect(html).toContain('data-testid="fe-onlook-root"');
+    expect(html).toContain("/vendor/fe-onlook-editor.js");
+    expect(html).toContain("/vendor/fe-onlook-editor.css");
+    expect(html).toContain('data-fe-shell="onlook"');
+    expect(html).not.toContain('data-testid="rail-navigator"');
+    expect(editorHasWritableBuffer(html)).toBe(false);
+  });
+
+  it("legacy Webflow shell still available when useReactEditor=false", () => {
+    const previewModel = createInitialModel();
+    previewModel.useReactEditor = false;
+    previewModel.viewMode = "preview";
+    const preview = renderShell(previewModel);
     expect(preview).toContain('data-testid="tab-preview"');
     expect(preview).toContain('data-testid="tab-edit"');
     expect(preview).toContain('data-mode="preview"');
@@ -36,6 +49,7 @@ describe("UI + runtime", () => {
     expect(editorHasWritableBuffer(preview)).toBe(false);
 
     const editModel = createInitialModel();
+    editModel.useReactEditor = false;
     editModel.viewMode = "edit";
     editModel.sideTab = "component";
     editModel.leftPanel = "navigator";

@@ -1,13 +1,56 @@
-# PRD v4.0：frontendengineer（前端工程师）—— Penpot 设计转代码插件
-**版本**：v4.0 | **日期**：2026-12-16 | **形态**：Penpot 插件(壳) + `frontendengineer-core` npm 编译器库(核) + `frontendengineer` CLI(工作区 / 本机守护进程 / MCP) + 可选本机 API
-**开发模式**：全 AI 开发，不含人工排期。需求以可机器验证的验收标准表述。本文是唯一规格，不再引用仓库外的 v1。
+# PRD v4.1：frontendengineer（前端工程师）—— Penpot 设计转代码插件
+**版本**：v4.2 | **日期**：2026-12-17 | **形态**：Penpot 插件(壳) + 嵌入式 Onlook Desktop（`main` 视觉布局）编辑器 + `frontendengineer-core` npm 编译器库(核) + `frontendengineer` CLI(工作区 / 本机守护进程 / MCP) + 可选本机 API
+**开发模式**：全 AI 开发，不含人工排期。需求以可机器验证的验收标准表述。本文是唯一规格。
 ---
 ## 0. 文档约定
 - 「必须 / 禁止」为阻断性需求，验收失败即打回。「应该 / 建议」为非阻断。
 - **时延**用 P95，样本为重复运行同一固定夹具。「比率、准确率、召回率、通过率」用固定样本集上的 `命中数 / 总数`，禁止用 P95 丢掉最差 5% 的文件。
 - 阈值放在 `fixtures/profile.default.json`。验收始终加载这份剖面。用户改自己的配置不改变验收结果，也不要求发版。
 - 生成器输入先做规范化投影：键名排序，去掉 `author`、`updatedBy`、`updatedAt`、`roundTripCount`。同一 IR + 同一剖面 + 同一适配器，输出逐字节相同。
-- **v4.0 相对 v3.0**：① v1 的仲裁、预分类、槽位、识别、override、边界条件并入正文；② 写明插件与 CLI 的本机 WebSocket；③ 导出前执行写盘策略，手改默认跳过；④ IR 覆盖文本、组件实例、变体与外置资源；⑤ 指标拆开口径；⑥ 自检改为审计，视觉分不阻挡落盘；⑦ 代码只出 React 19 + Tailwind v4，组件库与图标库人工切换，默认 Radix UI 与 Lucide；⑧ 按三刀交付。
+- **v4.0 相对 v3.0**：① 仲裁、预分类、槽位、识别、override、边界条件并入正文；② 写明插件与 CLI 的本机 WebSocket；③ 导出前执行写盘策略，手改默认跳过；④ IR 覆盖文本、组件实例、变体与外置资源；⑤ 指标拆开口径；⑥ 自检改为审计，视觉分不阻挡落盘；⑦ 代码只出 React 19 + Tailwind v4，组件库与图标库人工切换，默认 Radix UI 与 Lucide；⑧ 按三刀交付。
+- **v4.1**：曾对齐 Onlook 浏览器 `v1-final`；**已作废**，由 v4.2 取代。
+- **v4.2 相对 v4.1（编辑器换轨到 Desktop）**：嵌入编辑器**视觉对齐** [onlook-dev/onlook](https://github.com/onlook-dev/onlook) **`main`**（`apps/studio` 桌面布局：顶栏、左轨 Files/Artifacts/Code/Help、画布、底栏工具、右侧 Project Chat），宿主仍是 Penpot 插件内浏览器 SPA。预览用本地 Sucrase + import map + Tailwind JIT，写盘走 CLI。不打包 Electron；不自建云沙箱；Chat 的 agent 后端为 stub。旧 Webflow 风格编辑主壳与 v1-final 对齐壳已移除。
+---
+## 0.1 嵌入编辑器（v4.2 · Desktop）
+**来源**：从 Onlook `main`（commit `0c2c8fa4722daaaf94b5a889d73c31d179ef8f09`）复制桌面 renderer 参考切片（rail / canvas toolbar / topbar / theme / i18n / chat chips）到 `packages/editor/vendor/studio`，Apache-2.0。运行时在 `packages/editor/src/desktop/`。清单见 `packages/editor/VENDORED.md`。
+
+**产品目标**：打开插件后的头几分钟走完三段——在 Penpot 看懂该标什么、看见一次转换变成了什么、在编辑器改一个已标注组件并写回。
+
+**主界面（对齐桌面 + Chat 元素上下文）**：
+- 顶栏：项目 / 分支示意、Design|Preview、**中|EN**、Chat 开关、撤销重做。
+- 左轨：Files（设计对象 + 页面）、Artifacts、Code（CodeMirror）、Help。
+- 画布：平移缩放；Frame（本地预览 iframe）；Text / Image / Artifact 对象可拖入或绘制并移动。
+- 底栏：Select / Pan / New Browser / Text / Image / Artifact；「本地预览就绪」状态灯（不启 Electron 子进程）。
+- **右侧 Project Chat**：在 Frame 内点选带 `data-fe-id` 的渲染元素 → `ElementEvidence` 作为 prompt 上下文芯片（ElementChips）；内联气泡与面板共享 chips；Shift 多选；Escape 清除。Agent/Claude 未接时为本地 stub（回显上下文）。
+
+**人物与主界面**：
+- 设计师：质量报告、props 检查器、「去标注」；覆盖手改与删除孤儿需二次确认。
+- 工程师：新鲜度、变更集、「以设计为准 / 以代码为准」；同样二次确认。
+- 状态文案只用信息 / 警告 / 阻断三级；壳文案走中英字典。
+
+**空状态**：无标注→「先标注一个组件」+ 打开示例；注册表空→「登记第一个组件」；CLI 未连→说明本机监听并显示未保存条数。
+
+**转换后默认主视图**：分级质量报告（可忽略 / 建议标注 / 阻断），每项可「去标注」，并显示建议条数收敛。
+
+**新鲜度徽章**（每契约文件）：已同步、设计已变、代码已变（仅契约外手改）、待裁决、孤儿、组件库过期。
+
+**变更集**：会话结束前展示 diff 与建议提交说明；用户确认后执行或复制命令；禁止自动提交。
+
+**预览**：Sucrase 转译 TSX；import map 指向预打包 react 与已登记组件；相对 import 递归；未登记 npm 包标灰并指出失败行；位图/SVG 小于 32KB 内联否则 `public/`；加载设计 web 字体，缺失用声明替代栈；iframe `sandbox` + 握手 token。保真范围不含路由、数据请求、未登记包。hover / 深色变体仅代码侧。
+
+**同步协议**：`origin` 回声抑制；后写者胜；Penpot 多客户端用服务端时间；提交粒度（失焦/面板完成/松手）；生成器只拥有契约区域；代码面板改契约字段走「按代码更新设计」；断线队列 sessionStorage，重连用户确认；审计 `.frontendengineer/audits/sync.jsonl` 不入库且超过 5MB 轮转。详见 `docs/editor/sync-protocol.md`。
+
+**标注**：存在主组件 `pluginData`（`schemaVersion`）；实例与 `.map()` 只读；槽位名 `slot:<名称>`；`annotations.json` 备份/恢复；Registry 版本漂移标组件库过期（话术是迁移，不是「值不合法」）。
+
+**触发**：Penpot 变更（当前无形状订阅则拉取）、标注升格（只再生受影响契约区域）、手动再生、CLI 回执；300ms 去抖。见 `docs/editor/trigger-matrix.md`。
+
+**首次旅程**：十条路径见 `docs/editor/golden-path.md`；示例包 `fixtures/sample-kit/`。
+
+**性能**：首帧可交互小于 3 秒；改类名到重绘小于 200 毫秒；单文件 500 节点不整页重载。见 `docs/editor/perf-budget.md`。
+
+**产品度量**（本机 `.frontendengineer/metrics.json`，默认不上报）：首次写回完成率、标注覆盖率、损失收敛率、往返零 diff 率、周活跃编辑次数。
+
+**明确不做**：GrapesJS；打包 Electron / agent-host（Chat 仅 stub，不连 Claude/Codex）；云沙箱；合并三套撤销栈；未标注节点自由建站；Webflow 风格编辑主壳；Onlook 浏览器 `v1` 对齐壳。
 ---
 ## 1. 产品定位与哲学
 **一句话**：把 Penpot 设计稿转成结构正确、可维护、响应式的 React 19 + Tailwind v4 代码。组件库和图标库由人在项目里切换，默认 Radix UI 与 Lucide。显式布局直接转译；自由画布上的聚类推断必须可确认、可撤销。组件级抽象经 MCP 交给用户已有的 AI 编码代理。
@@ -314,7 +357,7 @@ Git：`shapes` 以 id 为键。不同 id 可以由 Git 普通合并。同一 id 
 | 轨 | 范围 | 机制 | 默认 |
 |---|---|---|---|
 | 注释 | 代码里看不出的置信、损失、意图、shapeId↔行号 | 行注释前缀 `@frontendengineer:` | 恒开 |
-| MCP | 任务领取与回写 | `frontendengineer mcp`，stdio，无监听端口 | 用户打开。设置里生成 Cursor / Claude Code / VS Code 片段，≤2 次点击 |
+| MCP | 任务领取与回写；Chat 画布上下文交接 | `frontendengineer mcp`，stdio，无监听端口 | 用户打开。Chat「代理应用」一键复制 Cursor / OpenCode / Claude Code / Codex / VS Code 片段（`mcp --print-config`），≤2 次点击。插件**不**内置 LLM API、**不**spawn Claude/Codex harness（那是 Electron Onlook Agent）；对齐 main 的 outside-agent MCP 路径 |
 | HTTP | 与 MCP 同名的工具 | 仅 `127.0.0.1`，Bearer 令牌与 daemon 相同，令牌放在 `Authorization` 头，禁止放进 URL | 关闭。显式打开时面板写明「只在本机、带令牌」 |
 
 - 工具最多 8 个，两条传输同一份名单：`list_pending_tasks`、`read_task`、`resolve_task`、`read_registry`、`write_binding`、`report_audit`。禁止一边增删。

@@ -79,3 +79,65 @@ export function resolveTask(opts: {
 export function toolsList(): { tools: Array<{ name: McpTool }> } {
   return { tools: MCP_TOOLS.map((name) => ({ name })) };
 }
+
+/** Print-ready MCP client snippets (PRD §13 — Cursor / OpenCode / Claude Code / Codex / VS Code). */
+export type McpClientId = "cursor" | "opencode" | "claude-code" | "codex" | "vscode";
+
+const SERVER = "frontendengineer";
+const CMD = "npx";
+const ARGS = ["-y", "frontendengineer", "mcp"] as const;
+
+export function mcpClientSnippet(id: McpClientId): string {
+  switch (id) {
+    case "cursor":
+      return JSON.stringify(
+        { mcpServers: { [SERVER]: { command: CMD, args: [...ARGS] } } },
+        null,
+        2,
+      );
+    case "opencode":
+      return JSON.stringify(
+        {
+          $schema: "https://opencode.ai/config.json",
+          mcp: { servers: { [SERVER]: { type: "local", command: [CMD, ...ARGS] } } },
+        },
+        null,
+        2,
+      );
+    case "claude-code":
+      return [
+        `claude mcp add --transport stdio --scope user ${SERVER} -- ${CMD} ${ARGS.join(" ")}`,
+        JSON.stringify(
+          { mcpServers: { [SERVER]: { command: CMD, args: [...ARGS] } } },
+          null,
+          2,
+        ),
+      ].join("\n\n");
+    case "codex":
+      return [
+        `codex mcp add ${SERVER} -- ${CMD} ${ARGS.join(" ")}`,
+        `[mcp_servers.${SERVER}]`,
+        `command = "${CMD}"`,
+        `args = [${ARGS.map((a) => `"${a}"`).join(", ")}]`,
+      ].join("\n");
+    case "vscode":
+      return JSON.stringify(
+        { servers: { [SERVER]: { type: "stdio", command: CMD, args: [...ARGS] } } },
+        null,
+        2,
+      );
+    default: {
+      const _x: never = id;
+      return _x;
+    }
+  }
+}
+
+export const MCP_CLIENT_IDS: McpClientId[] = [
+  "cursor",
+  "opencode",
+  "claude-code",
+  "codex",
+  "vscode",
+];
+

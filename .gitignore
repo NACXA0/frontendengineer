@@ -4,6 +4,8 @@ dist/
 .frontendengineer/daemon.json
 .frontendengineer/pending/
 .frontendengineer/audits/
+.frontendengineer/audits/sync.jsonl
+.frontendengineer/metrics.json
 coverage/
 release/
 .DS_Store

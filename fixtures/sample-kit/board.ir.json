@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "pageId": "sample-board",
+  "viewport": { "width": 1440, "dpr": 1 },
+  "nodes": [
+    {
+      "id": "frame-hero",
+      "type": "frame",
+      "name": "Sample Board",
+      "rect": { "x": 0, "y": 0, "width": 800, "height": 400 },
+      "childrenIds": ["btn-main", "badge-1", "plain-div"],
+      "layout": { "type": "flex", "direction": "column", "gap": { "row": 16 } }
+    },
+    {
+      "id": "btn-main",
+      "type": "component",
+      "name": "Button",
+      "rect": { "x": 24, "y": 24, "width": 120, "height": 40 },
+      "childrenIds": ["slot-label"],
+      "level": "L0",
+      "component": { "mainId": "btn-main", "isInstance": false },
+      "annotation": {
+        "schemaVersion": 1,
+        "componentId": "Button",
+        "codeTarget": { "path": "src/components/ui/button", "exportName": "Button" },
+        "slots": [{ "name": "label", "shapeId": "slot-label", "text": "Continue" }],
+        "editableProps": [
+          { "name": "variant", "type": "enum", "enumValues": ["solid", "outline"], "value": "solid" }
+        ],
+        "lockedPaths": [],
+        "registryVersion": "1.0.0"
+      }
+    },
+    {
+      "id": "slot-label",
+      "type": "text",
+      "name": "slot:label",
+      "rect": { "x": 32, "y": 32, "width": 100, "height": 24 },
+      "childrenIds": [],
+      "text": { "runs": [{ "text": "Continue" }], "align": "center" }
+    },
+    {
+      "id": "badge-1",
+      "type": "component",
+      "name": "Badge",
+      "rect": { "x": 24, "y": 80, "width": 64, "height": 24 },
+      "childrenIds": [],
+      "level": "L1"
+    },
+    {
+      "id": "plain-div",
+      "type": "frame",
+      "name": "Unannotated Card",
+      "rect": { "x": 24, "y": 120, "width": 200, "height": 80 },
+      "childrenIds": [],
+      "level": "L1"
+    }
+  ]
+}

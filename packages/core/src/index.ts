@@ -16,3 +16,8 @@ export * from "./ssim.js";
 export * from "./override.js";
 export * from "./registryStore.js";
 export * from "./sourceJump.js";
+export * from "./annotations.js";
+export * from "./classNames.js";
+export * from "./annotationBackup.js";
+export * from "./annotationBackupDiff.js";
+export * from "./registryEvolution.js";

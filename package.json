@@ -6,15 +6,21 @@
     "packages/*"
   ],
   "scripts": {
-    "build": "npm run build -w frontendengineer-core && npm run build -w frontendengineer && npm run build -w @frontendengineer/plugin",
-    "test": "node scripts/check-architecture.mjs && vitest run",
+    "build": "npm run build -w frontendengineer-core && npm run build -w frontendengineer && npm run build -w @frontendengineer/plugin && npm run build -w @frontendengineer/editor && node scripts/bundle-editor-ui.mjs",
+    "build:editor-ui": "node scripts/bundle-editor-ui.mjs",
+    "test": "node scripts/check-architecture.mjs && node scripts/plugin-data-probe.mjs --mode=memory --deploy=ci && vitest run",
     "test:watch": "vitest",
     "check:arch": "node scripts/check-architecture.mjs",
+    "probe:plugin-data": "node scripts/plugin-data-probe.mjs",
+    "scan:editor-vuln": "node scripts/editor-vuln-scan.mjs",
     "ui:dev": "node scripts/dev-preview.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "sucrase": "^3.35.1"
   }
 }

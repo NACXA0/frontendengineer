@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-17T00:00:00.000Z",
+  "annotations": {
+    "btn-main": {
+      "schemaVersion": 1,
+      "registryVersion": "1.0.0",
+      "componentId": "Button",
+      "codeTarget": { "path": "src/components/ui/button", "exportName": "Button" },
+      "slots": [{ "name": "label", "shapeId": "slot-label", "text": "Continue" }],
+      "editableProps": [
+        { "name": "variant", "type": "enum", "enumValues": ["solid", "outline"], "value": "solid" }
+      ],
+      "lockedPaths": [],
+      "fieldVersions": { "editableProps.variant": 1 }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-17",
+  "tool": "npm audit",
+  "workspace": "@frontendengineer/editor",
+  "npmAuditOk": true,
+  "error": null,
+  "summary": {
+    "total": 0,
+    "critical": 0,
+    "high": 0,
+    "moderate": 0,
+    "low": 0,
+    "info": 0
+  },
+  "triage": {
+    "todo": "Review any high/critical advisories against the editor dependency tree. Patch or document exceptions in this file.",
+    "reviewedBy": null,
+    "reviewedAt": null,
+    "exceptions": []
+  },
+  "raw": {
+    "auditReportVersion": 2,
+    "vulnerabilities": {},
+    "metadata": {
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 111,
+        "dev": 94,
+        "optional": 50,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 204
+      }
+    }
+  }
+}

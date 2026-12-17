@@ -1,0 +1,44 @@
+{
+  "doc": {
+    "schemaVersion": 1,
+    "pageId": "Buttons",
+    "viewport": { "width": 1440, "dpr": 2 },
+    "nodes": [
+      {
+        "id": "btn",
+        "type": "component",
+        "name": "Button",
+        "rect": { "x": 0, "y": 0, "width": 120, "height": 40 },
+        "childrenIds": [],
+        "component": { "mainId": "btn", "isInstance": false }
+      }
+    ]
+  },
+  "registry": {
+    "schemaVersion": 1,
+    "shapes": {
+      "btn": {
+        "fingerprint": "btn-fp",
+        "level": "L0",
+        "codeBinding": { "path": "ui/Button.tsx", "exportName": "Button" }
+      }
+    },
+    "components": {},
+    "libraries": { "detected": [] }
+  },
+  "annotations": {
+    "btn": {
+      "schemaVersion": 1,
+      "componentId": "btn",
+      "codeTarget": { "path": "ui/Button.tsx", "exportName": "Button" },
+      "slots": [
+        { "name": "label", "text": "Save" }
+      ],
+      "editableProps": [
+        { "name": "variant", "type": "enum", "enumValues": ["primary", "secondary"], "value": "primary" },
+        { "name": "disabled", "type": "boolean", "value": false }
+      ],
+      "lockedPaths": []
+    }
+  }
+}

@@ -1,4 +1,11 @@
 import type { ArbitratedNode } from "./arbitrate.js";
+import {
+  escapePropString,
+  parseSlotShapeName,
+  validateEditableProp,
+  type ComponentAnnotation,
+} from "./annotations.js";
+import { normalizeClassNames } from "./classNames.js";
 import { ThemeBuilder, containsColorLiteral } from "./theme.js";
 import type {
   AuditReport,
@@ -9,7 +16,22 @@ import type {
   VirtualFile,
 } from "./types.js";
 
-const FORBIDDEN_IMPORT = /from\s+["'](?!react(?:\/|$)|class-variance-authority|@radix-ui\/|lucide-react|@remixicon\/react)[^"']+["']/;
+export interface EmitOptions {
+  /** Annotations keyed by main-component / shape id. */
+  annotations?: Record<string, ComponentAnnotation>;
+}
+
+/** True when a bare import is a third-party package outside the allowlist. */
+function isForbiddenSpecifier(mod: string): boolean {
+  if (mod.startsWith(".") || mod.startsWith("/")) return false;
+  if (mod === "react" || mod.startsWith("react/")) return false;
+  if (mod === "class-variance-authority") return false;
+  if (mod.startsWith("@radix-ui/")) return false;
+  if (mod === "lucide-react" || mod === "@remixicon/react") return false;
+  // Project alias paths like ui/Button — not npm scopes
+  if (!mod.startsWith("@") && mod.includes("/")) return false;
+  return true;
+}
 
 export interface EmitResult {
   files: VirtualFile[];
@@ -118,6 +140,91 @@ function mapJustify(v: string): string {
   return mapAlign(v);
 }
 
+function annotationFor(
+  node: ArbitratedNode,
+  annotations: Record<string, ComponentAnnotation> | undefined,
+): ComponentAnnotation | undefined {
+  if (!annotations) return undefined;
+  if (annotations[node.id]) return annotations[node.id];
+  const fromNode = node.annotation as ComponentAnnotation | undefined;
+  if (fromNode?.componentId) return fromNode;
+  return undefined;
+}
+
+function emitAnnotatedComponent(
+  node: ArbitratedNode,
+  byId: Map<string, ArbitratedNode>,
+  binding: { path: string; exportName: string },
+  ann: ComponentAnnotation | undefined,
+  lines: string[],
+  sourceMap: SourceMapEntry[],
+  file: string,
+  imports: Map<string, string>,
+): void {
+  imports.set(binding.exportName, binding.path);
+  const isInstance = !!node.component?.isInstance;
+  const isMap = node.annotation?.mapExpand === true;
+  const readonly = isInstance || isMap;
+
+  const attrs: string[] = [`data-fe-id={${JSON.stringify(node.id)}}`];
+  if (readonly) attrs.push(`data-fe-readonly="true"`);
+
+  if (ann) {
+    for (const slot of ann.slots) {
+      let text = slot.text ?? "";
+      if (slot.shapeId) {
+        const child = byId.get(slot.shapeId);
+        if (child?.text?.runs?.length) {
+          text = child.text.runs.map((r) => r.text).join("");
+        }
+      } else {
+        for (const cid of node.childrenIds) {
+          const child = byId.get(cid);
+          const slotName = parseSlotShapeName(child?.name);
+          if (slotName === slot.name && child?.text?.runs?.length) {
+            text = child.text.runs.map((r) => r.text).join("");
+            break;
+          }
+        }
+      }
+      attrs.push(`${slot.name}="${escapePropString(text)}"`);
+    }
+    for (const prop of ann.editableProps) {
+      const checked = validateEditableProp(prop, prop.value ?? "");
+      if (!checked.ok) continue;
+      if (prop.type === "boolean") {
+        if (checked.value === true) attrs.push(`${prop.name}`);
+        else attrs.push(`${prop.name}={false}`);
+      } else if (prop.type === "number") {
+        attrs.push(`${prop.name}={${checked.value}}`);
+      } else {
+        attrs.push(`${prop.name}="${escapePropString(String(checked.value))}"`);
+      }
+    }
+  }
+
+  // Three-zone human-only comments (locked / editable / slot) — not identity or source maps.
+  lines.push(
+    `      {/* @frontendengineer: locked shapeId=${node.id} level=L0 immutable basis */}`,
+  );
+  if (ann) {
+    for (const prop of ann.editableProps) {
+      lines.push(`      {/* @frontendengineer: editable prop=${prop.name} */}`);
+    }
+    for (const slot of ann.slots) {
+      lines.push(`      {/* @frontendengineer: slot name=${slot.name} */}`);
+    }
+  }
+  const startLine = lines.length + 1;
+  lines.push(`      <${binding.exportName} ${attrs.join(" ")} />`);
+  sourceMap.push({
+    file,
+    shapeId: node.id,
+    start: { line: startLine, column: 6 },
+    end: { line: startLine, column: 40 },
+  });
+}
+
 function emitNode(
   node: ArbitratedNode,
   byId: Map<string, ArbitratedNode>,
@@ -130,6 +237,8 @@ function emitNode(
   outOfScale: AuditReport["outOfScale"],
   losses: AuditReport["losses"],
   depth: number,
+  annotations: Record<string, ComponentAnnotation> | undefined,
+  imports: Map<string, string>,
 ): void {
   if (node.hidden || node.opacity === 0) {
     losses.push({ code: "hidden", shapeId: node.id, detail: "node not rendered" });
@@ -139,25 +248,28 @@ function emitNode(
   const binding = (node as ArbitratedNode & { codeBinding?: { path: string; exportName: string } })
     .codeBinding;
   if (node.level === "L0" && binding) {
-    const startLine = lines.length + 1;
-    lines.push(
-      `      {/* @frontendengineer: shapeId=${node.id} level=L0 */}`,
-      `      <${binding.exportName} />`,
-    );
-    sourceMap.push({
+    emitAnnotatedComponent(
+      node,
+      byId,
+      binding,
+      annotationFor(node, annotations),
+      lines,
+      sourceMap,
       file,
-      shapeId: node.id,
-      start: { line: startLine + 1, column: 6 },
-      end: { line: startLine + 1, column: 40 },
-    });
+      imports,
+    );
     return;
   }
 
   if (node.level === "L4" || node.boolOp || node.mask) {
     const startLine = lines.length + 1;
     const svg = node.svgMarkup ?? `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(node.rect.width)}" height="${Math.round(node.rect.height)}" data-shape="${node.id}" />`;
-    lines.push(`      {/* @frontendengineer: shapeId=${node.id} level=L4 loss=svg */}`);
-    lines.push(`      <div dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`);
+    lines.push(
+      `      {/* @frontendengineer: locked shapeId=${node.id} level=L4 loss=svg immutable basis */}`,
+    );
+    lines.push(
+      `      <div data-fe-id={${JSON.stringify(node.id)}} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(svg)} }} />`,
+    );
     losses.push({ code: "l4-svg", shapeId: node.id, detail: "decorative preserved as SVG" });
     sourceMap.push({
       file,
@@ -207,9 +319,13 @@ function emitNode(
         return `<span className="${colorCls}">${escapeJsx(r.text)}</span>`;
       })
       .join("");
-    lines.push(`      {/* @frontendengineer: shapeId=${node.id} */}`);
+    const className = normalizeClassNames([align, ...cls].filter(Boolean));
     lines.push(
-      `      <p className={${JSON.stringify([align, ...cls].filter(Boolean).join(" "))}}>${runs}</p>`,
+      `      {/* @frontendengineer: locked shapeId=${node.id} immutable basis */}`,
+    );
+    lines.push(`      {/* @frontendengineer: slot name=text */}`);
+    lines.push(
+      `      <p data-fe-id={${JSON.stringify(node.id)}} className={${JSON.stringify(className)}}>${runs}</p>`,
     );
     sourceMap.push({
       file,
@@ -223,9 +339,13 @@ function emitNode(
   if (node.type === "image" || fill?.kind === "image") {
     const url = fill?.imageUrl ?? node.resourceId ?? "";
     const startLine = lines.length + 1;
-    lines.push(`      {/* @frontendengineer: shapeId=${node.id} */}`);
+    const className = normalizeClassNames(cls);
     lines.push(
-      `      <img src=${JSON.stringify(url)} alt="" className={${JSON.stringify(cls.join(" "))}} />`,
+      `      {/* @frontendengineer: locked shapeId=${node.id} immutable basis */}`,
+    );
+    lines.push(`      {/* @frontendengineer: slot name=src */}`);
+    lines.push(
+      `      <img data-fe-id={${JSON.stringify(node.id)}} src=${JSON.stringify(url)} alt="" className={${JSON.stringify(className)}} />`,
     );
     sourceMap.push({
       file,
@@ -238,8 +358,17 @@ function emitNode(
 
   const tag = "div";
   const startLine = lines.length + 1;
-  lines.push(`      {/* @frontendengineer: shapeId=${node.id} level=${node.level ?? "?"} */}`);
-  lines.push(`      <${tag} className={${JSON.stringify(cls.join(" "))}}>`);
+  const className = normalizeClassNames(cls);
+  const unannotated =
+    !annotationFor(node, annotations) && node.level !== "L0"
+      ? ` data-fe-unannotated="true"`
+      : "";
+  lines.push(
+    `      {/* @frontendengineer: locked shapeId=${node.id} level=${node.level ?? "?"} immutable basis */}`,
+  );
+  lines.push(
+    `      <${tag} data-fe-id={${JSON.stringify(node.id)}}${unannotated} className={${JSON.stringify(className)}}>`,
+  );
   sourceMap.push({
     file,
     shapeId: node.id,
@@ -250,7 +379,21 @@ function emitNode(
   for (const cid of node.childrenIds) {
     const child = byId.get(cid);
     if (child) {
-      emitNode(child, byId, theme, profile, config, lines, sourceMap, file, outOfScale, losses, depth + 1);
+      emitNode(
+        child,
+        byId,
+        theme,
+        profile,
+        config,
+        lines,
+        sourceMap,
+        file,
+        outOfScale,
+        losses,
+        depth + 1,
+        annotations,
+        imports,
+      );
     }
   }
   lines.push(`      </${tag}>`);
@@ -262,6 +405,7 @@ export function emitPage(
   nodes: ArbitratedNode[],
   profile: Profile,
   config: ProjectConfig,
+  options: EmitOptions = {},
 ): EmitResult {
   if (config.uiLibrary !== "radix" && config.uiLibrary !== "none") {
     return { files: [], sourceMap: [], auditPart: {}, ok: false, error: "unknown-adapter" };
@@ -279,14 +423,31 @@ export function emitPage(
   const sourceMap: SourceMapEntry[] = [];
   const outOfScale: AuditReport["outOfScale"] = [];
   const losses: AuditReport["losses"] = [];
+  const imports = new Map<string, string>();
 
   lines.push(`/* @frontendengineer: pageId=${doc.pageId} */`);
+  // Imports injected after collection
+  const importAnchor = lines.length;
   lines.push(`export function ${componentName}() {`);
   lines.push(`  return (`);
   lines.push(`    <div className="relative" data-page={${JSON.stringify(doc.pageId)}}>`);
 
   for (const root of roots) {
-    emitNode(root, byId, theme, profile, config, lines, sourceMap, file, outOfScale, losses, 0);
+    emitNode(
+      root,
+      byId,
+      theme,
+      profile,
+      config,
+      lines,
+      sourceMap,
+      file,
+      outOfScale,
+      losses,
+      0,
+      options.annotations,
+      imports,
+    );
   }
 
   lines.push(`    </div>`);
@@ -294,19 +455,31 @@ export function emitPage(
   lines.push(`}`);
   lines.push(``);
 
-  const tsx = lines.join("\n");
-  if (FORBIDDEN_IMPORT.test(tsx)) {
-    return {
-      files: [],
-      sourceMap: [],
-      auditPart: {},
-      ok: false,
-      error: "forbidden-import",
-    };
+  if (imports.size > 0) {
+    const importLines = [...imports.entries()]
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([name, path]) => {
+        const spec = path.endsWith(".tsx") || path.endsWith(".ts") ? path.replace(/\.(tsx|ts)$/, "") : path;
+        return `import { ${name} } from ${JSON.stringify(spec)};`;
+      });
+    lines.splice(importAnchor, 0, ...importLines, ``);
   }
-  // Injected check: if someone added a banned import line
-  if (/from ["']lodash["']/.test(tsx)) {
-    return { files: [], sourceMap: [], auditPart: {}, ok: false, error: "forbidden-import" };
+
+  const tsx = lines.join("\n");
+  {
+    const re = /from\s+["']([^"']+)["']/g;
+    let m: RegExpExecArray | null;
+    while ((m = re.exec(tsx))) {
+      if (isForbiddenSpecifier(m[1]!)) {
+        return {
+          files: [],
+          sourceMap: [],
+          auditPart: {},
+          ok: false,
+          error: "forbidden-import",
+        };
+      }
+    }
   }
 
   if (containsColorLiteral(tsx)) {

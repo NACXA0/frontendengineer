@@ -46,6 +46,12 @@ import {
   type I18nKey,
 } from "./i18n.js";
 import { buildNodeSource } from "./nodeSource.js";
+import { editorMountHtml } from "./editorMount.js";
+import { lossReportHtml } from "./lossReportView.js";
+import { freshnessBadgeHtml } from "./freshnessBadge.js";
+import { emptyStateHtml } from "./emptyStates.js";
+import { propsInspectorHtml } from "./propsInspector.js";
+import { renderOnlookEditorPage } from "./onlookShell.js";
 
 function opt(value: string, label: string, selected: boolean): string {
   return `<option value="${escape(value)}" ${selected ? "selected" : ""}>${escape(label)}</option>`;
@@ -349,6 +355,12 @@ export interface ShellModel {
   customAdapters: AdapterManifest[];
   /** Collapse flag for read-only node source. */
   nodeSourceOpen: boolean;
+  /** Post-convert quality report HTML host. */
+  showLossReport?: boolean;
+  /** Freshness for active contract file. */
+  freshness?: "synced" | "design-changed" | "code-changed" | "pending-adjudication" | "orphan" | "library-stale";
+  /** When true, stage hosts Onlook-derived React editor instead of box tree. */
+  useReactEditor?: boolean;
 }
 
 export function createInitialModel(): ShellModel {
@@ -385,6 +397,9 @@ export function createInitialModel(): ShellModel {
     locale: "zh",
     customAdapters: [],
     nodeSourceOpen: true,
+    useReactEditor: true,
+    freshness: "synced",
+    showLossReport: false,
   };
 }
 
@@ -650,6 +665,12 @@ function renderNodeSourceBlock(source: string, open: boolean): string {
 }
 
 export function renderShell(model: ShellModel): string {
+  // Default product UI: Onlook Desktop (main) layout — not Webflow, not v1.
+  if (model.useReactEditor !== false) {
+    return renderOnlookEditorPage({ connection: model.connection });
+  }
+  // Legacy Webflow-like HTML shell — deprecated; only when useReactEditor === false.
+
   const viewports = VIEWPORT_LIST.map(
     (v) =>
       `<option value="${v}" ${v === model.viewport ? "selected" : ""}>${v}</option>`,
@@ -660,9 +681,26 @@ export function renderShell(model: ShellModel): string {
     model.boxes ??
     model.pageTrees[model.pageId] ??
     (model.previewHtml ? null : demoBoxTree());
-  const stageInner = tree
-    ? renderBoxTreeHtml(tree, mode === "edit" ? model.selectedId : null, mode)
-    : model.previewHtml || '<p class="empty">尚无预览 No preview</p>';
+  const lossReportBlock = model.showLossReport
+    ? lossReportHtml({
+        generatedAt: new Date().toISOString(),
+        items: [],
+        baselineSuggestCount: 0,
+        currentSuggestCount: 0,
+      })
+    : "";
+  const freshnessBlock = freshnessBadgeHtml(model.freshness ?? "synced", model.pageId);
+  const editorHost = model.useReactEditor ? editorMountHtml() : "";
+  const emptyBlock =
+    model.connection === "offline-zip"
+      ? emptyStateHtml("cli-disconnected", 0)
+      : "";
+  const propsInspectorBlock = propsInspectorHtml(null, false);
+  const stageInner = model.useReactEditor
+    ? editorHost
+    : tree
+      ? renderBoxTreeHtml(tree, mode === "edit" ? model.selectedId : null, mode)
+      : model.previewHtml || '<p class="empty">尚无预览 No preview</p>';
   const pagePacks = model.pages
     .map((p) => {
       const packTree =
@@ -824,6 +862,8 @@ export function renderShell(model: ShellModel): string {
       </div>
     </aside>
     <section class="fe-stage" data-testid="preview" aria-label="${mode === "preview" ? "预览" : "可视化编辑"}">
+      ${emptyBlock}
+      ${lossReportBlock}
       <div class="fe-canvas">
         <div class="fe-device" style="width:${model.viewport / 16}rem;max-width:100%">
           ${stageInner}
@@ -833,6 +873,8 @@ export function renderShell(model: ShellModel): string {
     <aside class="fe-side" data-testid="edit-side" aria-label="样式与设置" ${sideHidden ? "hidden" : ""}>
       <div class="fe-resize-edge fe-resize-edge--start" data-resize="right" data-testid="resize-right" role="separator" aria-orientation="vertical" aria-label="拖拽调整右侧面板宽度" tabindex="0"></div>
       <div class="fe-side-body">
+        <div class="fe-freshness-row">${freshnessBlock}</div>
+        ${propsInspectorBlock}
         <section data-side-panel="component" data-testid="panel-component" data-testid-alias="side-component">
           <div class="fe-comp-head">
             <div class="fe-comp-title-row">

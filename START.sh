@@ -229,8 +229,13 @@ do_preview() {
     info "源码新于 dist，编译插件 UI…"
     npm run build -w @frontendengineer/plugin || return 1
   fi
+  if [[ ! -f "$ROOT/packages/editor/dist/app/fe-onlook-editor.js" ]] \
+    || [[ "$ROOT/packages/editor/src/app/EditorApp.tsx" -nt "$ROOT/packages/editor/dist/app/fe-onlook-editor.js" ]]; then
+    info "编译 Onlook 编辑器 UI…"
+    npm run build:editor-ui || return 1
+  fi
 
-  info "http://127.0.0.1:${PREVIEW_PORT}/ （改 src/ui 会自动重建并刷新；Ctrl+C 结束）"
+  info "http://127.0.0.1:${PREVIEW_PORT}/ （Onlook 编辑器；Ctrl+C 结束）"
   node "$ROOT/scripts/dev-preview.mjs" "$PREVIEW_PORT"
 }
 

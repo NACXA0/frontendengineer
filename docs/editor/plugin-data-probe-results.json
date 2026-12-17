@@ -1,0 +1,147 @@
+{
+  "mode": "memory",
+  "penpotVersion": "unknown",
+  "deploy": "ci",
+  "ranAt": "2026-12-17T09:11:36.412Z",
+  "results": [
+    {
+      "case": "ordinary-shape",
+      "ok": true,
+      "read": {
+        "schemaVersion": 1,
+        "registryVersion": "1.0.0",
+        "componentId": "btn",
+        "codeTarget": {
+          "path": "src/components/Button.tsx",
+          "exportName": "Button"
+        },
+        "slots": [
+          {
+            "name": "label",
+            "text": "Click"
+          }
+        ],
+        "editableProps": [
+          {
+            "name": "variant",
+            "type": "enum",
+            "enumValues": [
+              "solid",
+              "outline"
+            ],
+            "value": "solid"
+          }
+        ],
+        "lockedPaths": [],
+        "fieldVersions": {
+          "editableProps.variant": 1
+        },
+        "updatedAt": "2026-12-17T09:11:36.409Z",
+        "updatedBy": "editor"
+      },
+      "notes": "plain frame accepts pluginData"
+    },
+    {
+      "case": "batch-write",
+      "ok": true,
+      "reason": null,
+      "count": 20,
+      "notes": "20 shapes sequential write/read"
+    },
+    {
+      "case": "main-component",
+      "ok": true,
+      "read": {
+        "schemaVersion": 1,
+        "registryVersion": "1.0.0",
+        "componentId": "Button",
+        "codeTarget": {
+          "path": "src/components/Button.tsx",
+          "exportName": "Button"
+        },
+        "slots": [
+          {
+            "name": "label",
+            "text": "Click"
+          }
+        ],
+        "editableProps": [
+          {
+            "name": "variant",
+            "type": "enum",
+            "enumValues": [
+              "solid",
+              "outline"
+            ],
+            "value": "solid"
+          }
+        ],
+        "lockedPaths": [],
+        "fieldVersions": {
+          "editableProps.variant": 1
+        },
+        "updatedAt": "2026-12-17T09:11:36.412Z",
+        "updatedBy": "editor"
+      },
+      "notes": "annotation lives on main"
+    },
+    {
+      "case": "instance-inherits",
+      "ok": true,
+      "notes": "instance must not store annotation; inherits from main",
+      "inheritedOk": true,
+      "instanceHasOwn": false
+    },
+    {
+      "case": "library-component",
+      "ok": true,
+      "read": {
+        "schemaVersion": 1,
+        "registryVersion": "1.0.0",
+        "componentId": "LibButton",
+        "codeTarget": {
+          "path": "src/components/Button.tsx",
+          "exportName": "Button"
+        },
+        "slots": [
+          {
+            "name": "label",
+            "text": "Click"
+          }
+        ],
+        "editableProps": [
+          {
+            "name": "variant",
+            "type": "enum",
+            "enumValues": [
+              "solid",
+              "outline"
+            ],
+            "value": "solid"
+          }
+        ],
+        "lockedPaths": [],
+        "fieldVersions": {
+          "editableProps.variant": 1
+        },
+        "updatedAt": "2026-12-17T09:11:36.412Z",
+        "updatedBy": "editor"
+      },
+      "notes": "library main component pluginData round-trip (memory)"
+    },
+    {
+      "case": "file-copy",
+      "ok": true,
+      "notes": "copied shape retains pluginData payload; new id is not treated as delete",
+      "newId": "copy-1",
+      "oldId": "orig-1"
+    },
+    {
+      "case": "schemaVersion",
+      "ok": true,
+      "schemaVersion": 1,
+      "notes": "annotations carry schemaVersion"
+    }
+  ],
+  "allPassed": true
+}

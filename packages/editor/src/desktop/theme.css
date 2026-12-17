@@ -1,0 +1,1992 @@
+:root {
+  --bg: #0c0c0e;
+  --bg-panel: #121214;
+  --bg-elevated: #1a1a1e;
+  --fg: #ececef;
+  --fg-muted: #a1a1aa;
+  --fg-dim: #71717a;
+  --border: #2a2a2e;
+  --accent: #3d8bfd;
+  --accent-soft: rgba(61, 139, 253, 0.15);
+  --radius: 0.625rem;
+  --rail-w: 4.25rem;
+  --top-h: 2.5rem;
+  --side-w: 16.25rem;
+  --font: "IBM Plex Sans", "Noto Sans SC", ui-sans-serif, system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%; /* rem base ≈ 16px */
+}
+
+html,
+body,
+#fe-onlook-root {
+  margin: 0;
+  height: 100%;
+  width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  overflow: hidden;
+}
+
+body,
+#fe-onlook-root {
+  font-size: 0.8125rem; /* 13px UI scale */
+}
+
+.ds-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-top {
+  height: var(--top-h);
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0 0.625rem;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-panel) 85%, transparent);
+  backdrop-filter: blur(1rem);
+  z-index: 40;
+}
+
+.ds-top-slot {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.ds-top-left {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ds-top-center {
+  justify-self: center;
+}
+
+.ds-top-right {
+  justify-self: end;
+  flex-wrap: nowrap;
+}
+
+.ds-body {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  position: relative;
+  overflow: hidden; /* keep rails from shoving the canvas off-screen */
+}
+
+.ds-rail {
+  width: var(--rail-w);
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0;
+  gap: 0.25rem;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  z-index: 30;
+}
+
+/* Only icon toggles — not popover menu rows (those live under .ds-rail too). */
+.ds-rail-item > button,
+.ds-logo-menu > button,
+.ds-rail-foot > button {
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+.ds-rail-item > button:hover,
+.ds-rail-item > button.is-active,
+.ds-logo-menu > button:hover,
+.ds-logo-menu > button.is-active,
+.ds-rail-foot > button:hover,
+.ds-rail-foot > button.is-active {
+  background: var(--bg-elevated);
+  color: var(--fg);
+}
+
+.ds-rail-rule {
+  width: 1.5rem;
+  height: 1px;
+  background: var(--border);
+  margin: 0.25rem 0 0.375rem;
+  flex: 0 0 auto;
+}
+
+.ds-rail-views {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  width: 100%;
+}
+
+.ds-rail-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  padding-block: 0.25rem;
+  width: 100%;
+}
+
+.ds-rail-caption {
+  font-size: 0.625rem;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  user-select: none;
+  max-width: 3.75rem;
+  padding: 0 0.125rem;
+}
+
+.ds-rail-caption.is-active {
+  color: var(--fg);
+}
+
+.ds-rail-foot {
+  position: relative;
+  flex: 0 0 auto;
+  margin-top: auto;
+  padding-bottom: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.ds-logo-menu {
+  position: relative;
+  flex: 0 0 auto;
+  padding-top: 0.25rem;
+  isolation: isolate;
+}
+
+.ds-logo-popover {
+  position: absolute;
+  left: calc(100% + 0.5rem);
+  top: 0;
+  z-index: 120;
+  min-width: 15rem;
+  max-width: min(20rem, 70vw);
+  padding: 0.375rem;
+  border-radius: 0.625rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.ds-logo-popover.is-up {
+  top: auto;
+  bottom: 0;
+}
+
+.ds-logo-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.ds-logo-rule {
+  height: 1px;
+  background: var(--border);
+  margin: 0.25rem 0;
+  flex: 0 0 auto;
+}
+
+.ds-logo-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  text-align: left;
+  white-space: nowrap;
+  min-height: 2rem;
+}
+
+.ds-logo-item:hover {
+  background: var(--bg);
+}
+
+.ds-logo-item > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-logo-item kbd {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  color: var(--fg-dim);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.ds-side {
+  width: 100%;
+  flex: 1;
+  border-right: 1px solid var(--border);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  z-index: 25;
+}
+
+.ds-side-head {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-weight: 560;
+}
+
+.ds-side-body {
+  flex: 1;
+  overflow: auto;
+  padding: 0.5rem;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-side-body.is-flush {
+  padding: 0;
+}
+
+.ds-artifacts,
+.ds-components {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  margin: -0.5rem;
+}
+
+.ds-artifacts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.75rem 0;
+  flex: 0 0 auto;
+}
+
+.ds-artifacts-search {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0.625rem 0.75rem 0.5rem;
+  padding: 0 0.5rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-dim);
+  flex: 0 0 auto;
+}
+
+.ds-artifacts-search .ds-input {
+  border: none;
+  background: transparent;
+  height: 1.75rem;
+  padding: 0;
+}
+
+.ds-artifacts-list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.ds-artifacts-empty {
+  margin: 0.5rem 0;
+  color: var(--fg-dim);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.ds-artifacts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr));
+  gap: 0.625rem;
+  align-items: start;
+}
+
+.ds-artifact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  min-width: 0;
+}
+
+.ds-artifact-thumb {
+  aspect-ratio: 4 / 3;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, #1e293b, #0f172a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #93c5fd;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+.ds-artifact-title {
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-help-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.ds-help-list li {
+  margin: 0;
+}
+
+.ds-help-list a.ds-list-item {
+  text-decoration: none;
+}
+
+.ds-error-region {
+  padding: 0.75rem;
+  color: var(--fg);
+  background: var(--bg-panel);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 7.5rem;
+}
+
+.ds-error-region pre {
+  margin: 0;
+  white-space: pre-wrap;
+  color: #fca5a5;
+  font-size: 0.75rem;
+}
+
+.ds-canvas-wrap {
+  flex: 1 1 0%;
+  /* Never collapse to 0 — inspector+chat used to squeeze the frame into a black void. */
+  min-width: 16rem;
+  position: relative;
+  overflow: hidden;
+  background-color: #0a0a0b;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 1.5rem 1.5rem;
+}
+
+.ds-btn {
+  height: 1.75rem;
+  padding: 0 0.625rem;
+  border-radius: 0.4375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg);
+  cursor: pointer;
+  font: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.ds-btn:hover {
+  border-color: #3f3f46;
+}
+
+.ds-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.ds-btn.ghost {
+  background: transparent;
+}
+
+.ds-btn.is-active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  color: var(--fg);
+}
+
+.ds-seg {
+  display: inline-flex;
+  gap: 0.125rem;
+  padding: 0.125rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.ds-seg-bar {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.ds-seg-bar .ds-btn {
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.375rem;
+  justify-content: center;
+}
+
+.ds-seg-bar.is-sm .ds-btn {
+  min-width: 0;
+  padding: 0 0.35rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.01em;
+}
+
+.ds-seg-label {
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+
+.ds-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 1.75rem;
+  padding: 0 0.5rem 0 0.2rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.6875rem;
+}
+
+.ds-switch-thumb {
+  width: 1.75rem;
+  height: 1rem;
+  border-radius: 999px;
+  background: #3f3f46;
+  position: relative;
+  flex: 0 0 auto;
+  transition: background 0.15s ease;
+}
+
+.ds-switch-thumb::after {
+  content: "";
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: #fff;
+  transition: transform 0.15s ease;
+}
+
+.ds-switch.is-on {
+  color: var(--fg);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+}
+
+.ds-switch.is-on .ds-switch-thumb {
+  background: var(--accent);
+}
+
+.ds-switch.is-on .ds-switch-thumb::after {
+  transform: translateX(0.75rem);
+}
+
+.ds-switch-text {
+  white-space: nowrap;
+}
+
+.ds-viewport-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  position: relative;
+}
+
+.ds-viewport-presets .ds-btn {
+  min-width: 1.75rem;
+  padding: 0 0.4rem;
+  justify-content: center;
+}
+
+.ds-viewport-custom {
+  position: relative;
+}
+
+.ds-viewport-width {
+  min-width: 3rem;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.ds-viewport-menu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 80;
+  width: 14rem;
+  padding: 0.5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ds-viewport-custom-form {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.ds-viewport-custom-form .ds-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ds-viewport-typical-label {
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--fg-dim);
+}
+
+.ds-viewport-typical {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.ds-viewport-typical .ds-btn {
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+}
+
+.ds-arborist .ds-tree-row {
+  cursor: grab;
+}
+
+.ds-arborist .ds-tree-row:active {
+  cursor: grabbing;
+}
+
+.ds-toolbar {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+  backdrop-filter: blur(1rem);
+  box-shadow: 0 0.625rem 1.875rem rgba(0, 0, 0, 0.45);
+  /* Above frames/shields so tool clicks never hit the canvas. */
+  z-index: 60;
+  pointer-events: auto;
+  max-width: calc(100% - 7.5rem);
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.ds-frame-host {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  color-scheme: light;
+}
+
+.ds-frame-host iframe {
+  background: #ffffff;
+  color-scheme: light;
+}
+
+.ds-frame-shield {
+  background: transparent !important;
+}
+
+.ds-insp-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 80%, transparent);
+}
+
+.ds-insp-content-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.ds-insp-content textarea {
+  width: 100%;
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.ds-toolbar .ds-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.ds-toolbar .ds-btn.ds-run-status {
+  max-width: 10rem;
+}
+
+.ds-toolbar .ds-run-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 7.5rem;
+}
+
+@media (max-width: 68.75rem) {
+  .ds-toolbar .ds-run-label {
+    display: none;
+  }
+}
+
+.ds-toolbar .divider {
+  width: 1px;
+  height: 1.25rem;
+  background: var(--border);
+  margin: 0 0.25rem;
+}
+
+.ds-node {
+  position: absolute;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #18181b;
+  overflow: hidden;
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.35);
+}
+
+.ds-node.is-selected {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ds-node-label {
+  position: absolute;
+  left: 0;
+  top: -22px;
+  font-size: 0.6875rem;
+  line-height: 0.875rem;
+  color: var(--fg-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  /* Drag chrome for moving the node (iframe content does not move the frame). */
+  pointer-events: auto;
+  cursor: grab;
+  z-index: 5;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  background: rgba(24, 24, 27, 0.72);
+}
+.ds-node-label:active {
+  cursor: grabbing;
+}
+
+.ds-frame-hint {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 3;
+  pointer-events: none;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  background: rgba(12, 12, 14, 0.72);
+  color: #e4e4e7;
+  max-width: calc(100% - 1rem);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ds-node.artifact {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #3b82f6;
+}
+
+.ds-node.text-node {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  /* Explicit dark ink — do not inherit light --fg (reads as empty/black on canvas). */
+  color: #f4f4f5;
+  font-size: 1.125rem;
+  font-weight: 500;
+  padding: 0.25rem 0.375rem;
+}
+
+.ds-node.image-node {
+  background: #27272a;
+  color: var(--fg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ds-designs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.ds-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
+.ds-section-label {
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+  line-height: 1.3;
+  margin-bottom: 0.25rem;
+  padding: 0 0.5rem;
+}
+
+.ds-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  text-align: left;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  font: inherit;
+  min-width: 0;
+}
+
+.ds-list-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-list-meta {
+  flex: 0 1 auto;
+  max-width: 45%;
+  margin-left: auto;
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-list-item:hover,
+.ds-list-item.is-selected {
+  background: var(--bg-elevated);
+  color: var(--fg);
+}
+
+.ds-input {
+  height: 1.75rem;
+  width: 100%;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0 0.5rem;
+  font: inherit;
+}
+
+.ds-code {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.ds-code-tree {
+  width: 8.75rem; /* overridden by inline width when resized */
+  border-right: none;
+  overflow: auto;
+  min-width: 0;
+}
+
+.ds-align-guide {
+  position: absolute;
+  pointer-events: none;
+  z-index: 50;
+  background: #ff4fd8;
+}
+
+.ds-align-guide-v {
+  width: 1px;
+}
+
+.ds-align-guide-h {
+  height: 1px;
+}
+
+.ds-code-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.ds-tab {
+  padding: 0.375rem 0.625rem;
+  border: none;
+  border-right: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  font: inherit;
+  white-space: nowrap;
+}
+
+.ds-tab.is-active {
+  background: var(--bg-elevated);
+  color: var(--fg);
+}
+
+.ds-status {
+  position: absolute;
+  bottom: 3.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  color: var(--fg-dim);
+  pointer-events: none;
+  z-index: 20;
+  white-space: nowrap;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+.ds-recenter {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 1rem;
+  z-index: 36;
+}
+
+.ds-draw-rect {
+  position: absolute;
+  border: 1px dashed var(--accent);
+  background: var(--accent-soft);
+  pointer-events: none;
+}
+
+.cm-editor {
+  height: 100%;
+  font-size: 0.8125rem;
+}
+
+/* —— Project Chat (Onlook ChatPanelFrame / chips) —— */
+.ds-chat {
+  width: min(22.5rem, 32vw); /* overridden by inline width when resized */
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: min(22.5rem, 32vw);
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+  z-index: 28;
+}
+
+/* —— Resize handles (left / inspector / chat) —— */
+.ds-resize-handle {
+  flex: 0 0 0.25rem;
+  width: 0.25rem;
+  align-self: stretch;
+  cursor: col-resize;
+  position: relative;
+  z-index: 35;
+  background: transparent;
+  touch-action: none;
+}
+
+.ds-resize-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 -0.2rem;
+}
+
+.ds-resize-handle:hover,
+.ds-resize-handle:active {
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+/* —— Inspector (Webflow-era, left of chat) —— */
+.ds-insp-collapsed {
+  flex: 0 0 2rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 0.5rem;
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+  z-index: 27;
+}
+
+.ds-inspector {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  max-width: min(30rem, 36vw);
+  border-left: 1px solid var(--border);
+  background: var(--bg-panel);
+  z-index: 27;
+}
+
+.ds-insp-head {
+  height: var(--top-h);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.625rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ds-insp-sel {
+  padding: 0.375rem 0.625rem;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--fg-dim);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-insp-tabs {
+  display: flex;
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+
+.ds-insp-tab {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--fg-dim);
+  font: inherit;
+  font-size: 0.6875rem;
+  padding: 0.5rem 0.25rem;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+
+.ds-insp-tab.is-active {
+  color: var(--fg);
+  border-bottom-color: var(--accent);
+}
+
+.ds-insp-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.375rem 0.5rem 0.75rem;
+}
+
+.ds-insp-sec {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.ds-insp-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.6875rem;
+  font-weight: 560;
+  padding: 0.5rem 0.125rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ds-insp-sec-body {
+  padding: 0 0 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ds-insp-row {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  color: var(--fg-muted);
+}
+
+.ds-insp-row-ctrl {
+  min-width: 0;
+}
+
+.ds-insp-api-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+}
+
+.ds-insp-ix-list {
+  margin: 0.5rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--fg-muted);
+  font-size: 0.6875rem;
+}
+
+/* Unit field — value + unit select flush inside input */
+.ds-unit-field {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--bg);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ds-unit-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.375rem;
+  outline: none;
+}
+
+.ds-unit-input:disabled {
+  opacity: 0.45;
+}
+
+.ds-unit-select {
+  flex: 0 0 auto;
+  border: none;
+  border-left: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg-muted);
+  font: inherit;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  padding: 0 0.25rem;
+  cursor: pointer;
+  max-width: 3.75rem;
+}
+
+/* Native color + hex */
+.ds-color-field {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.ds-color-native {
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.ds-color-hex {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  padding: 0.25rem 0.375rem;
+}
+
+/* react-arborist outline / file explorer */
+.ds-arborist {
+  width: 100%;
+  min-height: 0;
+}
+
+.ds-arborist > div {
+  outline: none;
+}
+
+.ds-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 100%;
+  padding-right: 0.375rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+}
+
+.ds-tree-row:hover {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  color: var(--fg);
+}
+
+.ds-tree-row.is-selected {
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+.ds-tree-caret {
+  flex: 0 0 1rem;
+  width: 1rem;
+  height: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.ds-tree-caret:disabled {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.ds-tree-caret-spacer {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.ds-tree-icon {
+  flex: 0 0 auto;
+  opacity: 0.85;
+}
+
+.ds-tree-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-tree-meta {
+  flex: 0 0 auto;
+  font-size: 0.625rem;
+  color: var(--fg-dim);
+  font-family: var(--mono);
+}
+
+.ds-chat-head {
+  height: var(--top-h);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.625rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.ds-chat-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.ds-chat-empty {
+  margin: auto;
+  text-align: center;
+  max-width: 16.25rem;
+  color: var(--fg-muted);
+  line-height: 1.45;
+  padding: 0.5rem;
+}
+
+.ds-chat-empty p {
+  margin: 0;
+}
+
+.ds-chat-empty p + p {
+  margin-top: 0.625rem;
+}
+
+.ds-chat-msg {
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.625rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.ds-chat-msg-user {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+}
+
+.ds-chat-msg-text {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font: inherit;
+  font-family: var(--font);
+  line-height: 1.45;
+}
+
+.ds-chat-composer {
+  flex: 0 0 auto;
+  border-top: 1px solid var(--border);
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ds-chat-input,
+.ds-inline-input {
+  width: 100%;
+  resize: none;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  padding: 0.5rem;
+  font: inherit;
+  line-height: 1.4;
+}
+
+.ds-chat-composer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ds-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.5rem;
+  max-width: 11.25rem;
+  padding: 0 0.5rem 0 0.25rem;
+  border-radius: 0.375rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 0.75rem;
+  overflow: hidden;
+}
+
+.ds-chip[data-stale="true"] {
+  opacity: 0.55;
+}
+
+.ds-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ds-chip-x {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  height: 1.125rem;
+}
+
+.ds-inline-chat {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: auto;
+  max-width: 17.5rem;
+  pointer-events: none;
+}
+
+.ds-inline-chat.is-expanded {
+  width: 17.5rem;
+}
+
+.ds-inline-chat-ball {
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 62.4375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 0.375rem 1rem rgba(0, 0, 0, 0.35);
+  border: none;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.inline-element-bubble {
+  position: relative;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-panel) 94%, transparent);
+  backdrop-filter: blur(0.75rem);
+  padding: 0.5rem;
+  box-shadow: 0 0.75rem 1.75rem rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ds-inline-send {
+  position: absolute;
+  right: 0.75rem;
+  bottom: 0.75rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 62.4375rem;
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.ds-inline-send:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: var(--bg-elevated);
+  color: var(--fg-dim);
+}
+
+.ds-inline-input {
+  padding-right: 2.5rem;
+  min-height: 3.5rem;
+}
+
+/* —— Agent apps (MCP connect) —— */
+.ds-agent-apps {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--border);
+  padding: 0.5rem 0.625rem;
+  background: var(--bg);
+}
+
+.ds-agent-apps-head {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 560;
+  margin-bottom: 0.25rem;
+}
+
+.ds-agent-apps-hint {
+  margin: 0 0 0.5rem;
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+}
+
+.ds-agent-apps-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+.ds-agent-app-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  height: 1.625rem;
+  padding: 0 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.ds-agent-app-row.is-active {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  color: var(--fg);
+}
+
+.ds-agent-apps-config {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ds-agent-apps-path {
+  font-size: 0.6875rem;
+  color: var(--fg-muted);
+}
+
+.ds-agent-apps-path code {
+  font-family: var(--mono);
+  color: var(--fg);
+}
+
+.ds-agent-apps-cli {
+  margin: 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: var(--fg-muted);
+}
+
+/* —— Components panel (Radix / Lucide / custom) —— */
+.ds-comp-note {
+  margin: 0.5rem 0.75rem 0;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+  line-height: 1.45;
+}
+
+.ds-comp-section {
+  padding: 0.5rem 0.75rem 0;
+}
+
+.ds-comp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.ds-comp-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--fg);
+  cursor: grab;
+  font: inherit;
+  text-align: left;
+  min-width: 0;
+}
+
+.ds-comp-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  background: var(--bg-elevated);
+}
+
+.ds-comp-card:active {
+  cursor: grabbing;
+}
+
+.ds-comp-preview {
+  width: 100%;
+  min-height: 2.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #18181b;
+  font-size: 0.75rem;
+  overflow: hidden;
+}
+
+.ds-comp-name {
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.ds-comp-lib {
+  font-size: 0.625rem;
+  color: var(--fg-dim);
+}
+
+.ds-rail-extra {
+  margin-top: auto;
+  margin-bottom: 0.25rem;
+}
+
+.ds-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ds-viewport select {
+  height: 1.75rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  color: var(--fg);
+  font: inherit;
+  padding: 0 0.375rem;
+}
+
+.ds-freshness {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.ds-freshness--synced {
+  color: #4ade80;
+}
+.ds-freshness--design-changed,
+.ds-freshness--code-changed {
+  color: #fbbf24;
+}
+.ds-freshness--pending-adjudication {
+  color: #fb923c;
+}
+.ds-freshness--orphan {
+  color: #f87171;
+}
+.ds-freshness--library-stale {
+  color: #a78bfa;
+}
+
+.ds-freshness-badge {
+  position: absolute;
+  top: -0.2rem;
+  right: -0.2rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: #a78bfa;
+  color: #fff;
+  font-size: 0.5rem;
+  line-height: 0.75rem;
+  text-align: center;
+}
+
+.ds-zone-card {
+  margin: 0.25rem 0 0.5rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  max-height: 14rem;
+  overflow: auto;
+}
+
+.ds-zone-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-size: 0.75rem;
+}
+
+.ds-zone-readonly {
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+}
+
+.ds-zone-row {
+  display: grid;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.ds-zone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.ds-zone-locked {
+  margin: 0;
+  padding-left: 1rem;
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+}
+
+.ds-comp-import {
+  margin: 0.5rem 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg);
+}
+
+.ds-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+}
+
+.ds-overlay--gate {
+  z-index: 70;
+}
+
+.ds-overlay-card {
+  width: min(28rem, 92vw);
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  padding: 0.75rem;
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.5);
+}
+
+.ds-overlay-head,
+.ds-overlay-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.ds-overlay-foot {
+  margin-top: 0.75rem;
+  margin-bottom: 0;
+  justify-content: flex-end;
+}
+
+.ds-changeset-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ds-changeset-list li {
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.ds-flush-banner {
+  position: absolute;
+  left: 50%;
+  bottom: 4.5rem;
+  transform: translateX(-50%);
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: var(--bg-elevated);
+  box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.4);
+}
+
+.ds-panel-caption {
+  margin: 0 0.75rem 0.5rem;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--fg-dim);
+}
+
+.ds-style-strip {
+  z-index: 45;
+  width: min(18rem, 90%);
+  max-height: min(22rem, 70%);
+  overflow: auto;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg-elevated) 96%, transparent);
+  backdrop-filter: blur(0.5rem);
+  box-shadow: 0 0.5rem 1.25rem rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.ds-style-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+}
+
+.ds-style-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: 100%;
+  font-size: 0.6875rem;
+  color: var(--fg-muted);
+}
+
+.ds-style-label {
+  flex: 0 0 2.5rem;
+  color: var(--fg-dim);
+  font-size: 0.6875rem;
+}
+
+.ds-style-hint {
+  margin: 0;
+  font-size: 0.625rem;
+  color: var(--fg-dim);
+  line-height: 1.35;
+}
+
+.ds-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.ds-swatch {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 0.25rem;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  padding: 0;
+}
+
+.ds-canvas-text-edit {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--accent);
+  background: #fff;
+  color: #18181b;
+  font: inherit;
+  resize: none;
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.ds-canvas-text {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0.25rem;
+  box-sizing: border-box;
+}
+
+.ds-fold-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font: inherit;
+}
+
+.ds-adapter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0.25rem 0 0.5rem;
+}
+
+.ds-adapter-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.6875rem;
+  color: var(--fg-dim);
+}
+
+.ds-adapter-chip.is-on {
+  color: var(--fg);
+  border-color: #3fa4ff;
+  background: rgba(63, 164, 255, 0.12);
+}
+
+.ds-backup-diff {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  max-height: 14rem;
+  overflow: auto;
+  font-size: 0.625rem;
+}
+
+.ds-backup-diff pre {
+  margin: 0.25rem 0 0;
+  padding: 0.375rem;
+  border-radius: 0.375rem;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
